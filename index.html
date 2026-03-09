@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Bus Seva - AI Public Transport</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-dark">
+    <header class="app-header">
+        <div class="header-content">
+            <div class="logo">
+                <span class="logo-icon">🚌</span>
+                <span class="logo-text">SmartBus <span class="highlight">AI</span></span>
+            </div>
+            <nav class="nav-menu">
+                <button onclick="switchView('passenger')" class="nav-btn active">Passenger App</button>
+                <button onclick="switchView('bus_stop')" class="nav-btn">Stop Display</button>
+                <button onclick="switchView('admin')" class="nav-btn">Depot Admin</button>
+            </nav>
+            <div class="status-badge">
+                <span class="status-dot pulse"></span> AI System Live
+            </div>
+        </div>
+    </header>
+
+    <main id="app-container">
+        <!-- PASSENGER MODE -->
+        <div id="view-passenger" class="view-section active">
+            <div class="sidebar">
+                <div class="sidebar-header">
+                    <h2>📍 Live Transport Map</h2>
+                    <input type="text" placeholder="Search route or stop..." class="search-input">
+                </div>
+                <div id="passenger-buses-list" class="buses-list"></div>
+            </div>
+            <div class="map-container">
+                <div id="passenger-map"></div>
+                <div id="passenger-bus-panel" class="overlay-panel hidden"></div>
+            </div>
+        </div>
+
+        <!-- BUS STOP DISPLAY MODE -->
+        <div id="view-bus_stop" class="view-section hidden display-mode">
+            <div class="display-header">
+                <div class="stop-info">
+                    <span class="stop-id">Stop ID: SIT-104</span>
+                    <h1 id="display-stop-name">Sitabuldi Center</h1>
+                    <p>Real-time Arrival Information</p>
+                </div>
+                <div class="time-section">
+
+    <div class="time-info">
+        <div id="display-time" class="time"></div>
+        <div id="display-date" class="date"></div>
+    </div>
+
+    <div class="voice-controls">
+        <button onclick="announceBus('en')">🔊 EN</button>
+        <button onclick="announceBus('hi')">🔊 HI</button>
+        <button onclick="announceBus('mr')">🔊 MR</button>
+    </div>
+
+</div>
+            </div>
+            <div class="ai-alert-banner">
+                <div class="alert-icon">🔊</div>
+                <marquee scrollamount="8">AI SMART ALERT: Additional bus routed to Sitabuldi due to high demand.</marquee>
+            </div>
+            <div class="table-container">
+                <table class="arrival-table">
+                    <thead>
+                        <tr>
+                            <th>Bus No</th>
+                            <th>Destination</th>
+                            <th>ETA</th>
+                            <th>Crowd Level</th>
+                        </tr>
+                    </thead>
+                    <tbody id="display-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- DEPOT ADMIN MODE -->
+        <div id="view-admin" class="view-section hidden">
+            <div class="admin-sidebar">
+                <h2>📊 Control & Analytics</h2>
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <span>Active Fleet</span>
+                        <div class="kpi-value">24 <small>/30</small></div>
+                    </div>
+                    <div class="kpi-card highlight-card">
+                        <span>Network Load</span>
+                        <div class="kpi-value warning">86%</div>
+                    </div>
+                    <div class="kpi-card ai-prediction-card">
+                        <span>🧠 AI Demand Prediction</span>
+                        <div class="progress-bar"><div class="progress" style="width: 88%"></div></div>
+                        <p>Severe overcrowding expected on Route 12 at 18:00</p>
+                    </div>
+                </div>
+                <div class="admin-alerts">
+                    <h3>⚡ Active Dispatches</h3>
+                    <div id="admin-ai-alerts"></div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="admin-chart"></canvas>
+                </div>
+                
+            </div>
+            <div class="admin-main">
+                <div id="admin-map" class="admin-map-area"></div>
+                <div class="fleet-status-bar">
+                    <h3>Live Fleet Overview</h3>
+                    <table class="fleet-table">
+                        <thead>
+                            <tr>
+                                <th>Bus ID</th>
+                                <th>Route</th>
+                                <th>Location</th>
+                                <th>Occupancy</th>
+                                <th>Status</th>
+                                <th>AI Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-fleet-table"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="busstop-panel">
+
+<h2>Bus Stop Crowd Monitor</h2>
+
+<div class="busstop-header">
+<span>Bus Stop</span>
+<span>Crowd Count</span>
+</div>
+
+<div id="busstop-list">
+
+<div class="busstop-row">
+<span>Sitabuldi</span>
+<span id="stop1">0</span>
+</div>
+
+<div class="busstop-row">
+<span>Railway Station</span>
+<span id="stop2">0</span>
+</div>
+
+<div class="busstop-row">
+<span>Airport</span>
+<span id="stop3">0</span>
+</div>
+
+<div class="busstop-row">
+<span>Wadi</span>
+<span id="stop4">0</span>
+</div>
+
+<div class="busstop-row">
+<span>Dharampeth</span>
+<span id="stop5">0</span>
+</div>
+
+</div>
+
+</div>
+        </div>
+    </main>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
